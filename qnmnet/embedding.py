@@ -1,6 +1,5 @@
 import torch
 from torch import nn
-from qnmnet.torch_util import device
 
 class PortShift(nn.Module):
     """
@@ -29,21 +28,25 @@ class PortShift(nn.Module):
             self.n_distinct_ports = n_ports
         else: 
             assert len(groups) == n_ports
-            self.index_tensor     = torch.tensor(groups, dtype=torch.long, device=device)
+            self.register_buffer("index_tensor", torch.tensor(groups, dtype=torch.long))
             self.n_distinct_ports = max(groups)+1
             assert self.n_distinct_ports <= n_ports
 
 
-        if delay_shifts == None: self.delay_shifts = torch.tensor((0.0,) * self.n_distinct_ports, device=device)
+        if delay_shifts == None: 
+            delay_shifts = torch.tensor((0.0,) * self.n_distinct_ports)
         else:
             assert len(delay_shifts) == self.n_distinct_ports
-            self.delay_shifts = torch.tensor(delay_shifts, device=device)
+            delay_shifts = torch.tensor(delay_shifts)
+        self.register_buffer("delay_shifts", delay_shifts)
 
 
-        if delay_scales == None: self.delay_scales = torch.tensor((1.0,) * self.n_distinct_ports, device=device)
+        if delay_scales == None: 
+            delay_scales = torch.tensor((1.0,) * self.n_distinct_ports)
         else:
             assert len(delay_scales) == self.n_distinct_ports
-            self.delay_scales = torch.tensor(delay_scales, device=device)
+            delay_scales = torch.tensor(delay_scales)
+        self.register_buffer("delay_scales", delay_scales)
 
 
         self.net = nn.Linear(self.input_size, self.n_distinct_ports)
@@ -71,8 +74,7 @@ class FixedPortShift(nn.Module):
         super().__init__()
 
         self.n_ports = len(delays)
-        self.delays  = torch.tensor(delays, device=device).unsqueeze(0) # (None,N)
-        self.tau = self.delays
+        self.register_buffer("tau", torch.tensor(delays).unsqueeze(0)) # (None,N)
 
     def forward(self, design_features):
         return self.tau

@@ -45,7 +45,7 @@ def get_cv_splits(data_dict, cv_splits=5, cv_index=0, test_fraction=0.0):
     return train_dict, val_dict, test_dict
 
 
-class PhC_C4_Dataset(Dataset):
+class PhC_Dataset(Dataset):
     def __init__(self, data_dict):
         self.data  = data_dict
         self.size  = self.data["design"].shape[0]
@@ -66,13 +66,13 @@ def get_datasets(cv_splits=5, cv_index=0, test_fraction=0.0):
     """
     Creates and returns DataLoader objects for training and validation
     """
-    data_path = os.path.dirname(os.path.abspath(__file__)) + "/../data/phc_dataset.npz"
+    data_path = os.path.dirname(os.path.abspath(__file__)) + "/data/phc_dataset.npz"
     data_dict = dict(np.load(data_path)) # Wrap in dict to force load everything into RAM
 
     data_train, data_val, data_test = get_cv_splits(data_dict, cv_splits=cv_splits, cv_index=cv_index, test_fraction=test_fraction)
 
-    dataset_train    = PhC_C4_Dataset(data_train)
-    dataset_val      = PhC_C4_Dataset(data_val)
-    dataset_test     = PhC_C4_Dataset(data_test)
+    dataset_train    = PhC_Dataset(data_train)
+    dataset_val      = PhC_Dataset(data_val)
+    dataset_test     = PhC_Dataset(data_test)
 
     return dataset_train, dataset_val, dataset_test

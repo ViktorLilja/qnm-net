@@ -1,8 +1,10 @@
 import torch
-from qnmnet.torch_util import device
 
 def train_epoch(dataloader, model, loss_fn, optimizer, gradient_clip_value=None, print_progress=True):
     size = len(dataloader.dataset)
+
+    # Determine which device model is on
+    device = next(model.parameters()).device
 
     # Set the model to training mode - important for batch normalization and dropout layers
     model.train()
@@ -45,6 +47,9 @@ def train_epoch(dataloader, model, loss_fn, optimizer, gradient_clip_value=None,
 
 
 def test_epoch(dataloader, model, loss_fn, max_batches=None):
+
+    # Determine which device model is on
+    device = next(model.parameters()).device
 
     test_loss = 0
 

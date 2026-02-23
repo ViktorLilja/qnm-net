@@ -1,6 +1,5 @@
 import torch
 from torch import nn
-from qnmnet.torch_util import device
 
 
 class FixedConstant(nn.Module):
@@ -11,7 +10,9 @@ class FixedConstant(nn.Module):
     def __init__(self, C):
         super().__init__()
 
-        self.C_matrix = torch.tensor(C, dtype=torch.complex64, device=device)
+        self.register_buffer("C_matrix",
+            torch.tensor(C, dtype=torch.complex64)
+        )
 
     def forward(self, design_features, omega):
         
@@ -78,9 +79,13 @@ class Interpolated2x2Symmetric(nn.Module):
         super().__init__()
 
         self.input_size        = input_size
-        self.control_omega     = torch.tensor(control_omega, device=device)
-        self.control_omega_pad = torch.concat((self.control_omega[:1], self.control_omega, self.control_omega[-1:]))
-        self.n_control         = len(control_omega)
+        self.register_buffer("control_omega",
+            torch.tensor(control_omega)
+        )
+        self.register_buffer("control_omega_pad",
+            torch.concat((self.control_omega[:1], self.control_omega, self.control_omega[-1:]))
+        )
+        self.n_control = len(self.control_omega)
 
         self.net = nn.Linear(self.input_size, self.n_control)
 

@@ -1,6 +1,4 @@
 import matplotlib.pyplot as plt
-import torch
-from qnmnet.torch_util import device
 import numpy as np
 
 def plot_samples(design, frequency, S_true, S_pred=None):
